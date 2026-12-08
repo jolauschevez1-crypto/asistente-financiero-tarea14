@@ -1,0 +1,210 @@
+<div class="perfil-page">
+  <!-- HERO HEAD HEADER -->
+  <header class="perfil-hero-card">
+    <button type="button" class="avatar-glow-ring" (click)="fileInputHero.click()" aria-label="Cambiar foto de perfil" title="Cambiar foto de perfil">
+      <img *ngIf="fotoGuardada" [src]="fotoGuardada" [alt]="miPerfil()?.nombre || 'Avatar'" class="avatar-img-large" />
+      <span *ngIf="!fotoGuardada" class="avatar-circle-large">{{ avatarInitials }}</span>
+      <span class="avatar-upload-overlay">
+        <mat-icon aria-hidden="true">photo_camera</mat-icon>
+      </span>
+    </button>
+    <input #fileInputHero type="file" (change)="seleccionarFoto($event)" accept="image/png,image/jpeg" hidden />
+
+    <div class="hero-info">
+      <h1>{{ miPerfil()?.nombre || usuario()?.nombre || 'Mi Perfil' }}</h1>
+      <p class="hero-email">{{ miPerfil()?.correo || usuario()?.correo }}</p>
+      <div class="hero-badges">
+        <span class="role-badge">{{ rolLabel }}</span>
+        <span class="status-dot-badge">
+          <span class="dot" aria-hidden="true"></span> Activa
+        </span>
+        <span class="date-badge" *ngIf="miPerfil()?.createdAt">
+          Miembro desde {{ miPerfil()?.createdAt | date:'MMM yyyy' }}
+        </span>
+      </div>
+    </div>
+  </header>
+
+
+  <!-- NAVIGATION TABS -->
+  <nav class="perfil-tabs-bar" aria-label="Pestañas de Perfil">
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="tabActiva() === 'datos'"
+      (click)="cambiarTab('datos')"
+    >
+      <mat-icon>person</mat-icon>
+      Información personal
+    </button>
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="tabActiva() === 'seguridad'"
+      (click)="cambiarTab('seguridad')"
+    >
+      <mat-icon>lock</mat-icon>
+      Seguridad
+    </button>
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="tabActiva() === 'google'"
+      (click)="cambiarTab('google')"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg>
+      Google
+    </button>
+  </nav>
+
+  <!-- TAB CONTENT -->
+  <main class="perfil-tab-panel">
+    <!-- TAB 1: INFORMACIÓN PERSONAL -->
+    @if (tabActiva() === 'datos') {
+      <section class="section-card">
+        <div class="card-header">
+          <h2>Foto de perfil</h2>
+          <p>Sube o actualiza la foto de tu perfil para personalizar tu cuenta.</p>
+        </div>
+
+        <div class="avatar-upload-box">
+          <div class="avatar-preview-wrap">
+            <img *ngIf="fotoVigente" [src]="fotoVigente" class="avatar-img-preview" alt="Foto de perfil" />
+            <div *ngIf="!fotoVigente" class="avatar-circle-preview">{{ avatarInitials }}</div>
+          </div>
+          <div class="avatar-upload-info">
+            <div class="avatar-button-row">
+              @if (fotoSeleccionadaBase64()) {
+                <button type="button" class="btn-upload-avatar" (click)="guardarFotoSeleccionada()" [disabled]="subiendoFoto()">
+                  <mat-icon>save</mat-icon>
+                  {{ subiendoFoto() ? 'Actualizando foto...' : 'Guardar foto' }}
+                </button>
+                <button type="button" class="btn-cancel-avatar" (click)="cancelarFotoSeleccionada()" [disabled]="subiendoFoto()">
+                  Cancelar
+                </button>
+              } @else {
+                <button type="button" class="btn-upload-avatar" (click)="fileInputTab.click()" [disabled]="subiendoFoto() || eliminandoFoto()">
+                  <mat-icon>cloud_upload</mat-icon>
+                  {{ subiendoFoto() ? 'Actualizando foto...' : 'Elegir foto' }}
+                </button>
+                <button *ngIf="fotoGuardada" type="button" class="btn-delete-avatar" (click)="eliminarFoto()" [disabled]="subiendoFoto() || eliminandoFoto()">
+                  <mat-icon>delete_forever</mat-icon>
+                  {{ eliminandoFoto() ? 'Eliminando...' : 'Eliminar foto' }}
+                </button>
+              }
+            </div>
+            <input #fileInputTab type="file" (change)="seleccionarFoto($event)" accept="image/png,image/jpeg" hidden />
+            <span class="field-hint">
+              @if (fotoSeleccionadaBase64()) {
+                <strong class="hint-strong">Vista previa. Pulsa «Guardar foto» para confirmar el cambio.</strong>
+              } @else {
+                JPG o PNG, hasta 5 MB.
+              }
+            </span>
+          </div>
+        </div>
+
+        <div class="card-header card-header-spaced">
+          <h2>Información básica</h2>
+          <p>Gestiona tu nombre visible y consulta los datos principales de tu cuenta.</p>
+        </div>
+
+        <form [formGroup]="perfilForm" (ngSubmit)="guardarNombre()" class="perfil-form">
+          <div class="form-group">
+            <label for="correo">Correo electrónico (no se puede cambiar)</label>
+            <input id="correo" type="email" [value]="miPerfil()?.correo || usuario()?.correo" disabled class="input-disabled" />
+          </div>
+
+          <div class="form-group">
+            <label for="nombre">Nombre completo</label>
+            <input id="nombre" type="text" formControlName="nombre" placeholder="Tu nombre" />
+            <span *ngIf="perfilForm.get('nombre')?.invalid && perfilForm.get('nombre')?.touched" class="field-error">
+              El nombre debe tener al menos 2 caracteres.
+            </span>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary" [disabled]="perfilForm.invalid || guardandoNombre()">
+              {{ guardandoNombre() ? 'Guardando...' : 'Guardar cambios' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    }
+
+    <!-- TAB 2: SEGURIDAD Y CONTRASEÑA -->
+    @if (tabActiva() === 'seguridad') {
+      <section class="section-card">
+        <div class="card-header">
+          <h2>Cambiar contraseña</h2>
+          <p>Usa al menos 10 caracteres con mayúscula, minúscula, número y un carácter especial, sin espacios y sin tu nombre ni tu correo.</p>
+        </div>
+
+        <form [formGroup]="passwordForm" (ngSubmit)="cambiarPassword()" class="perfil-form">
+          <div class="form-group" *ngIf="miPerfil()?.tienePassword">
+            <label for="passActual">Contraseña actual</label>
+            <input id="passActual" type="password" formControlName="passwordActual" placeholder="••••••••" />
+          </div>
+
+          <div class="form-group">
+            <label for="passNueva">Nueva contraseña</label>
+            <input id="passNueva" type="password" formControlName="nuevaPassword" placeholder="••••••••" />
+            <span *ngIf="passwordForm.get('nuevaPassword')?.invalid && passwordForm.get('nuevaPassword')?.touched" class="field-error">
+              Debe tener 10 caracteres o más (máximo 72 bytes), con mayúscula, minúscula, número y carácter especial, sin espacios.
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label for="passConfirm">Confirmar nueva contraseña</label>
+            <input id="passConfirm" type="password" formControlName="confirmarPassword" placeholder="••••••••" />
+            <span *ngIf="passwordForm.hasError('passwordsNoCoinciden') && (passwordForm.get('confirmarPassword')?.touched || passwordForm.get('nuevaPassword')?.touched)" class="field-error">
+              Las contraseñas no coinciden.
+            </span>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary" [disabled]="passwordForm.invalid || guardandoPassword()">
+              {{ guardandoPassword() ? 'Actualizando...' : 'Actualizar contraseña' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    }
+
+    <!-- TAB 3: GOOGLE SIGN-IN -->
+    @if (tabActiva() === 'google') {
+      <section class="section-card">
+        <div class="card-header">
+          <h2>Vinculación con Google</h2>
+          <p>Vincular o desvincular Google desde el perfil no está disponible en esta versión.</p>
+        </div>
+
+        <div class="google-status-box">
+          <div class="google-brand-row">
+            <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg>
+            <div class="google-info">
+              <h3>Estado de la cuenta</h3>
+              <span class="status-chip" [class.linked]="miPerfil()?.tieneGoogle">
+                {{ miPerfil()?.tieneGoogle ? 'Cuenta vinculada' : 'No vinculada' }}
+              </span>
+            </div>
+          </div>
+
+          <div class="google-action-zone">
+            @if (miPerfil()?.tieneGoogle) {
+              <button type="button" class="btn-danger-link" (click)="desvincularGoogle()" [disabled]="true">
+                {{ procesandoGoogle() ? 'Desvinculando...' : 'Desvincular cuenta de Google' }}
+              </button>
+            } @else {
+              <button type="button" class="btn-google-link" (click)="vincularConGoogleOAuthDirecto()" [disabled]="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg>
+                Vincular con Google
+              </button>
+            }
+          </div>
+        </div>
+      </section>
+    }
+
+  </main>
+</div>

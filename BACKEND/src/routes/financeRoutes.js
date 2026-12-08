@@ -1,0 +1,55 @@
+'use strict';
+const router=require('express').Router();
+const {verificarToken}=require('../middlewares/authMiddleware');
+const service=require('../finance/service');
+const currency=require('../finance/currency');
+const {id}=require('../finance/validation');
+const mc=require('../finance/multicurrency');
+const fx=require('../finance/fx');
+router.use(verificarToken);
+router.use((req,res,next)=>{if(['POST','PUT','PATCH'].includes(req.method)){if(!req.body||typeof req.body!=='object'||Array.isArray(req.body))return res.status(400).json({success:false,message:'Envía un objeto JSON con los datos de la operación.',code:'VALIDACION'});}next();});
+function endpoint(fn){return async(req,res)=>{try{const uid=id(req.usuario.id);const data=await fn(uid,req);res.json({success:true,data});}catch(e){let status=e.status||500,message=e.message,code=e.code||'ERROR';if(e.code==='23505'){status=409;message='Ya existe un registro con esos datos.';code='DUPLICADO';}if(e.code==='P0001'){status=409;code='REGLA_MONEDA';}if(status===500){message='No se pudo completar la operación. Inténtalo nuevamente.';code='ERROR_INTERNO';console.error('[finanzas]',e.code||e.name);}res.status(status).json({success:false,message,code,...(e.cotizacion?{cotizacion:e.cotizacion}:{})});}};}
+router.get('/panel',endpoint((u,r)=>service.panel(u,r.query.mes,r.query.moneda)));
+// Con ?moneda=EUR añade `tasas_a`: el factor (12 decimales, igual que en el panel) para llevar cada moneda a la elegida.
+// Solo sirve para presentar importes; nunca cambia lo guardado.
+router.get('/tasas',endpoint(async(u,r)=>{await fx.maybeRefresh();const snap=await fx.snapshot();const destino=fx.CON_TASA.includes(r.query.moneda)?r.query.moneda:null;
+ return {...fx.status(snap,require('../finance/validation').today()),base:fx.BASE,monedas_con_tasa:fx.CON_TASA,tasas:[...snap.rates].filter(([c])=>c!==fx.BASE).map(([c,x])=>({par:`${fx.BASE}/${c}`,tasa:fx.decimal(x)})),
+  ...(destino?{moneda:destino,tasas_a:Object.fromEntries(fx.CON_TASA.map(c=>[c,fx.quote(snap,c,destino)?.tasa??null]))}:{})};}));
+router.get('/preferencias',endpoint(u=>currency.getPreferences(u)));
+router.patch('/preferencias',endpoint((u,r)=>currency.updatePreferences(u,r.body)));
+router.get('/carteras',endpoint(u=>service.listWallets(u)));
+router.post('/carteras',endpoint((u,r)=>service.createWallet(u,r.body)));
+router.get('/carteras/:id/conversion',endpoint((u,r)=>mc.previewConversion(u,id(r.params.id),r.query.moneda)));
+router.post('/carteras/:id/conversion',endpoint((u,r)=>mc.convertWallet(u,id(r.params.id),r.body)));
+router.get('/carteras/:id/conversiones',endpoint((u,r)=>mc.listConversions(u,id(r.params.id))));
+router.post('/transferencias/preview',endpoint((u,r)=>mc.previewTransfer(u,r.body)));
+router.post('/transferencias',endpoint((u,r)=>mc.transfer(u,r.body,service.movement)));
+router.post('/carga-rapida/preview',endpoint((u,r)=>require('../finance/quick-expenses').parseExpenses(r.body.texto)));
+router.post('/carga-rapida',endpoint((u,r)=>service.quickExpenses(u,r.body)));
+router.get('/categorias',endpoint(u=>service.listCategories(u)));
+router.get('/presupuestos',endpoint((u,r)=>service.listBudgets(u,r.query.mes)));
+router.post('/presupuestos',endpoint((u,r)=>service.createBudget(u,r.body)));
+router.put('/presupuestos/:id',endpoint((u,r)=>service.updateBudget(u,id(r.params.id),r.body)));
+router.delete('/presupuestos/:id',endpoint((u,r)=>service.deleteBudget(u,id(r.params.id))));
+router.get('/recurrentes',endpoint(u=>service.listRecurring(u)));
+router.post('/recurrentes',endpoint((u,r)=>service.saveRecurring(u,r.body)));
+router.put('/recurrentes/:id',endpoint((u,r)=>service.saveRecurring(u,r.body,id(r.params.id))));
+router.delete('/recurrentes/:id',endpoint((u,r)=>service.disableRecurring(u,id(r.params.id))));
+router.post('/recurrentes/:id/confirmar',endpoint((u,r)=>service.confirmRecurring(u,id(r.params.id),r.body)));
+router.get('/deudas',endpoint(u=>service.listDebts(u)));
+router.post('/deudas',endpoint((u,r)=>service.createDebt(u,r.body)));
+router.delete('/deudas/:id',endpoint((u,r)=>service.deleteDebt(u,id(r.params.id))));
+router.get('/deudas/:id/abonos',endpoint((u,r)=>service.listPayments(u,id(r.params.id))));
+router.post('/deudas/:id/abonos',endpoint((u,r)=>service.addPayment(u,id(r.params.id),r.body)));
+router.get('/metas',endpoint(u=>service.listGoals(u)));
+router.post('/metas',endpoint((u,r)=>service.createGoal(u,r.body)));
+router.delete('/metas/:id',endpoint((u,r)=>service.deleteGoal(u,id(r.params.id))));
+router.get('/metas/:id/aportes',endpoint((u,r)=>service.listContributions(u,id(r.params.id))));
+router.post('/metas/:id/aportes',endpoint((u,r)=>service.addContribution(u,id(r.params.id),r.body)));
+router.get('/grupos',endpoint(u=>service.listGroups(u)));
+router.post('/grupos',endpoint((u,r)=>service.createGroup(u,r.body)));
+router.get('/grupos/:id',endpoint((u,r)=>service.groupDetail(u,id(r.params.id))));
+router.post('/grupos/:id/miembros',endpoint((u,r)=>service.addMember(u,id(r.params.id),r.body)));
+router.post('/grupos/:id/gastos',endpoint((u,r)=>service.groupExpense(u,id(r.params.id),r.body)));
+router.post('/grupos/:id/liquidaciones',endpoint((u,r)=>service.settleGroup(u,id(r.params.id),r.body)));
+module.exports=router;

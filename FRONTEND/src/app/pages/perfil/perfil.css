@@ -1,0 +1,84 @@
+/* Perfil: mismo sistema visual que el resto (tarjetas planas, botones en píldora, sin brillos ni sombras de color). */
+:host{display:block;color:var(--app-text-primary)}
+.perfil-page{display:flex;flex-direction:column;gap:16px;max-width:880px;margin:0 auto;padding:32px 32px 48px}
+
+/* Cabecera */
+.perfil-hero-card{display:flex;align-items:center;gap:20px;padding:24px;border-radius:16px;background:var(--app-bg-card);border:1px solid var(--af-border)}
+.avatar-glow-ring{position:relative;flex-shrink:0;width:72px;height:72px;padding:0;border:0;border-radius:50%;background:var(--af-accent-soft);cursor:pointer;overflow:hidden}
+.avatar-img-large{width:100%;height:100%;object-fit:cover;display:block}
+.avatar-circle-large{display:grid;place-items:center;width:100%;height:100%;font-size:1.5rem;font-weight:700;color:var(--af-accent)}
+.avatar-upload-overlay{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;background:#0e0f0c99;color:#fff;opacity:0;transition:opacity .2s ease}
+.avatar-glow-ring:hover .avatar-upload-overlay,.avatar-glow-ring:focus-visible .avatar-upload-overlay{opacity:1}
+.hero-info{min-width:0}
+.hero-info h1{margin:0;font-size:clamp(1.375rem,2.5vw,1.75rem);line-height:1.2;letter-spacing:-.02em;font-weight:700;overflow-wrap:anywhere}
+.hero-email{margin:4px 0 0;color:var(--af-muted);font-size:.9375rem;overflow-wrap:anywhere}
+.hero-badges{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.role-badge,.status-dot-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:650}
+.role-badge{background:var(--af-soft);color:var(--app-text-primary);border:1px solid var(--af-border)}
+.status-dot-badge{background:var(--af-accent-soft);color:var(--af-accent)}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.date-badge{font-size:.8125rem;color:var(--af-muted)}
+
+/* Tarjetas */
+.section-card{padding:24px;border-radius:16px;background:var(--app-bg-card);border:1px solid var(--af-border)}
+.card-header h2{margin:0;font-size:1.0625rem;font-weight:650;line-height:1.35}
+.card-header p{margin:4px 0 16px;color:var(--af-muted);font-size:.875rem;line-height:1.55}
+.card-header-spaced{margin-top:28px;padding-top:24px;border-top:1px solid var(--af-border)}
+
+/* Pestañas: subrayado bajo la activa */
+.perfil-tabs-bar{display:flex;gap:4px;margin-top:8px;border-bottom:1px solid var(--af-border);overflow-x:auto}
+.tab-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:transparent;color:var(--af-muted);font:inherit;font-size:.875rem;font-weight:650;white-space:nowrap;cursor:pointer}
+.tab-btn mat-icon{width:20px;height:20px;font-size:20px}
+.tab-btn:hover:not(:disabled){color:var(--app-text-primary)}
+.tab-btn.active{color:var(--app-text-primary);border-bottom-color:var(--af-accent)}
+.tab-btn:disabled{opacity:.5;cursor:not-allowed}
+.perfil-tab-panel{display:block}
+
+/* Foto */
+.avatar-upload-box{display:flex;align-items:center;gap:20px;padding:16px;border:1px solid var(--af-border);border-radius:12px;background:var(--af-soft)}
+.avatar-preview-wrap{flex-shrink:0;width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--af-accent-soft)}
+.avatar-img-preview{width:100%;height:100%;object-fit:cover}
+.avatar-circle-preview{display:grid;place-items:center;width:100%;height:100%;font-size:1.25rem;font-weight:700;color:var(--af-accent)}
+.avatar-upload-info{display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:1;min-width:0}
+.avatar-button-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.field-hint{font-size:.8125rem;color:var(--af-muted)}
+.hint-strong{color:var(--app-text-primary);font-weight:650}
+
+/* Botones */
+.btn-primary,.btn-upload-avatar,.btn-cancel-avatar,.btn-delete-avatar,.btn-danger-link,.btn-google-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid transparent;font:inherit;font-size:.875rem;font-weight:650;line-height:1.2;cursor:pointer;text-decoration:none}
+.btn-primary{background:var(--af-primary-bg);color:var(--af-primary-text)}
+.btn-primary:hover:not(:disabled){background:var(--af-primary-hover)}
+.btn-upload-avatar,.btn-cancel-avatar,.btn-google-link{background:transparent;color:var(--app-text-primary);border-color:var(--af-border-strong)}
+.btn-upload-avatar:hover:not(:disabled),.btn-cancel-avatar:hover:not(:disabled),.btn-google-link:hover:not(:disabled){background:var(--af-soft)}
+.btn-delete-avatar,.btn-danger-link{background:transparent;color:var(--af-danger)}
+.btn-delete-avatar:hover:not(:disabled),.btn-danger-link:hover:not(:disabled){background:var(--af-danger-soft)}
+.btn-upload-avatar mat-icon,.btn-delete-avatar mat-icon{width:20px;height:20px;font-size:20px}
+button:disabled{opacity:.5;cursor:not-allowed}
+
+/* Formularios */
+.perfil-form{display:flex;flex-direction:column;gap:16px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group label{font-size:.8125rem;font-weight:650}
+.form-group input{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--af-border-strong);border-radius:10px;background:var(--af-input);color:var(--app-text-primary);font:inherit;font-size:.9375rem}
+.form-group input:focus{outline:2px solid var(--af-focus);outline-offset:1px}
+.form-group input.ng-invalid.ng-touched{border-color:var(--af-danger)}
+.input-disabled{background:var(--af-soft)!important;color:var(--af-muted)!important;cursor:not-allowed}
+.field-error{color:var(--af-danger);font-size:.75rem;font-weight:600}
+.form-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:4px}
+
+/* Google */
+.google-status-box{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px;border:1px solid var(--af-border);border-radius:12px;background:var(--af-soft)}
+.google-brand-row{display:flex;align-items:center;gap:16px;min-width:0}
+.google-info h3{margin:0 0 6px;font-size:.9375rem;font-weight:650}
+.status-chip{display:inline-flex;padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:650;background:var(--app-bg-card);color:var(--af-muted);border:1px solid var(--af-border)}
+.status-chip.linked{background:var(--af-accent-soft);color:var(--af-accent);border-color:transparent}
+
+@media (max-width:600px){
+  .perfil-page{padding:20px 16px 40px}
+  .perfil-hero-card{flex-direction:column;align-items:flex-start;padding:20px}
+  .section-card{padding:20px}
+  .avatar-upload-box{flex-direction:column;align-items:flex-start}
+  .form-actions>button{flex:1}
+  .tab-btn{flex:1;padding:10px 8px}
+  .tab-btn mat-icon,.tab-btn svg{display:none}
+}
