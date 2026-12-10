@@ -389,3 +389,37 @@ html.af-high-contrast .wallet-card :is(h3,.wallet-amount,.wallet-origin,.wallet-
   }
 
 }
+
+/* Tarea 14 - Jara: selector para ordenar carteras */
+.wallet-sort {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.wallet-sort label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--af-muted);
+}
+
+.wallet-sort select {
+  width: min(240px, 100%);
+  min-height: 44px;
+  cursor: pointer;
+}
+
+@media (max-width: 420px) {
+  .wallet-sort {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .wallet-sort select {
+    width: 100%;
+  }
+}

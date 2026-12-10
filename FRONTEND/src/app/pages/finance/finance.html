@@ -258,7 +258,26 @@
     }
     @case('carteras'){
       <header class="block-head wallets-head"><div><h2>Mis carteras</h2>@if(wallets.length){<p class="muted">{{wallets.length}} {{wallets.length===1?'cartera':'carteras'}}, {{walletsTotal}} en total</p>}</div></header>
-      <div class="wallet-grid">@for(w of wallets;track w.id){
+      
+@if(wallets.length > 1){
+  <div class="wallet-sort">
+    <label for="wallet-sort-select">Ordenar carteras por:</label>
+
+    <select
+      id="wallet-sort-select"
+      name="walletSort"
+      [(ngModel)]="walletSort"
+    >
+      <option value="default">Orden original</option>
+      <option value="name">Nombre A–Z</option>
+      <option value="currency">Moneda A–Z</option>
+      <option value="highest">Mayor saldo</option>
+      <option value="lowest">Menor saldo</option>
+    </select>
+  </div>
+}
+
+      <div class="wallet-grid">@for(w of sortedWallets;track w.id){
         <article [class]="'wallet-card '+walletTone(w.moneda)">
           <header class="wallet-head"><h3 class="clamp" [title]="w.nombre">{{w.nombre}}</h3>
             <div class="wallet-tools">

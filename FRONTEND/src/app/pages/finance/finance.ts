@@ -43,6 +43,51 @@ export class FinancePage {
   loading = false; busy = false; error = ''; notice = ''; formOpen = false;
   editingId: number | null = null;
   wallets: Wallet[] = []; categories: Category[] = []; budgets: Budget[] = [];
+  
+  walletSort: 'default' | 'name' | 'currency' | 'highest' | 'lowest' = 'default';
+
+  get sortedWallets(): Wallet[] {
+    const result = [...this.wallets];
+
+    switch (this.walletSort) {
+      case 'name':
+        return result.sort((a, b) =>
+          a.nombre.localeCompare(b.nombre, 'es')
+        );
+
+      case 'currency':
+        return result.sort((a, b) =>
+          a.moneda.localeCompare(b.moneda, 'es') ||
+          a.nombre.localeCompare(b.nombre, 'es')
+        );
+
+      case 'highest':
+      case 'lowest': {
+        const direction = this.walletSort === 'highest' ? -1 : 1;
+
+        return result.sort((a, b) => {
+          const amountA = this.moneda.converted(a.saldo_actual, a.moneda);
+          const amountB = this.moneda.converted(b.saldo_actual, b.moneda);
+
+          // Las carteras sin tasa de conversión quedan al final.
+          if (amountA === null && amountB === null) {
+            return a.nombre.localeCompare(b.nombre, 'es');
+          }
+          if (amountA === null) return 1;
+          if (amountB === null) return -1;
+
+          const comparison = compare(amountA, amountB);
+
+          return comparison * direction ||
+            a.nombre.localeCompare(b.nombre, 'es');
+        });
+      }
+
+      default:
+        return result;
+    }
+  }
+
   recurring: Recurring[] = []; debts: Debt[] = []; goals: Goal[] = []; groups: Group[] = [];
   panel: PanelData | null = null; group: GroupDetail | null = null;
   selectedAction: {kind: 'abono' | 'aporte'; id: number; nombre: string; limite: Money; moneda: string; walletId?: number} | null = null;
