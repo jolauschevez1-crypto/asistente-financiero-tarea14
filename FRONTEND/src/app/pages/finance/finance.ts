@@ -43,6 +43,51 @@ export class FinancePage {
   loading = false; busy = false; error = ''; notice = ''; formOpen = false;
   editingId: number | null = null;
   wallets: Wallet[] = []; categories: Category[] = []; budgets: Budget[] = [];
+  
+  walletSort: 'default' | 'name' | 'currency' | 'highest' | 'lowest' = 'default';
+
+  get sortedWallets(): Wallet[] {
+    const result = [...this.wallets];
+
+    switch (this.walletSort) {
+      case 'name':
+        return result.sort((a, b) =>
+          a.nombre.localeCompare(b.nombre, 'es')
+        );
+
+      case 'currency':
+        return result.sort((a, b) =>
+          a.moneda.localeCompare(b.moneda, 'es') ||
+          a.nombre.localeCompare(b.nombre, 'es')
+        );
+
+      case 'highest':
+      case 'lowest': {
+        const direction = this.walletSort === 'highest' ? -1 : 1;
+
+        return result.sort((a, b) => {
+          const amountA = this.moneda.converted(a.saldo_actual, a.moneda);
+          const amountB = this.moneda.converted(b.saldo_actual, b.moneda);
+
+          // Las carteras sin tasa de conversión quedan al final.
+          if (amountA === null && amountB === null) {
+            return a.nombre.localeCompare(b.nombre, 'es');
+          }
+          if (amountA === null) return 1;
+          if (amountB === null) return -1;
+
+          const comparison = compare(amountA, amountB);
+
+          return comparison * direction ||
+            a.nombre.localeCompare(b.nombre, 'es');
+        });
+      }
+
+      default:
+        return result;
+    }
+  }
+
   recurring: Recurring[] = []; debts: Debt[] = []; goals: Goal[] = []; groups: Group[] = [];
   panel: PanelData | null = null; group: GroupDetail | null = null;
   selectedAction: {kind: 'abono' | 'aporte'; id: number; nombre: string; limite: Money; moneda: string; walletId?: number} | null = null;
@@ -207,7 +252,30 @@ export class FinancePage {
   editBudget(b:Budget){this.closeDialogs();this.form={...this.emptyForm(),categoria_id:String(b.categoria_id),mes:b.mes.slice(0,7),monto:String(b.limite)};this.editingCurrency=b.moneda;this.editingId=b.id;this.formOpen=true;}
   editRecurring(r:Recurring){this.closeDialogs();this.form={...this.emptyForm(),nombre:r.nombre,tipo:r.tipo,monto:String(r.monto),categoria_id:String(r.categoria_id),cuenta_id:String(r.cuenta_id),frecuencia:r.frecuencia,fecha:r.proxima_fecha.slice(0,10)};this.editingCurrency=r.moneda;this.editingId=r.id;this.formOpen=true;}
   submit(form:NgForm){
-    if(this.busy)return;this.error='';form.control.markAllAsTouched();if(form.invalid){this.error='Revisa los campos obligatorios y sus formatos.';return;}
+   if(this.busy)return;
+this.error='';
+
+form.control.markAllAsTouched();
+
+if(form.invalid){
+  const amountControl = form.controls['monto'];
+
+  if(amountControl?.invalid){
+    if(amountControl.errors?.['required']){
+      this.error='Debes indicar un importe.';
+    }else if(amountControl.errors?.['max']){
+      this.error='El importe supera el máximo permitido de 999.999.999,99.';
+    }else if(amountControl.errors?.['min']){
+      this.error='El importe debe respetar el mínimo permitido.';
+    }else{
+      this.error='Revisa el formato del importe. Utiliza hasta dos decimales.';
+    }
+  }else{
+    this.error='Revisa los campos obligatorios y sus formatos.';
+  }
+
+  return;
+}
     const f=this.form;const isGroup=this.section==='grupos';
     if(!isGroup&&!moneyIsValid(f.monto||'0',this.section==='carteras')){this.error='Escribe un importe válido con máximo dos decimales.';return;}
     if(this.section!=='presupuestos'&&f.nombre.trim().length<2){this.error='El nombre debe tener al menos 2 caracteres.';return;}

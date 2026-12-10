@@ -36,10 +36,50 @@
         @if(section==='recurrentes'){
           <label class="field">Tipo<select name="tipo" [(ngModel)]="form.tipo" required><option value="GASTO">Gasto fijo</option><option value="INGRESO">Ingreso fijo</option></select></label>
           <label class="field">Cartera<select name="cuenta" [(ngModel)]="form.cuenta_id" required><option value="" disabled>Selecciona una cartera</option>@for(w of wallets;track w.id){<option [value]="w.id">{{w.nombre}} · {{fmt(w.saldo_actual,w.moneda)}}</option>}</select></label>
+        }       
+         @if(section!=='grupos'){
+  <label class="field" [class.full]="section==='carteras'">
+    {{section==='carteras'?'Saldo inicial':section==='presupuestos'?'Límite mensual':section==='metas'?'Objetivo de ahorro':'Importe'}} · {{formCurrency}}
+
+    <input
+      type="number"
+      inputmode="decimal"
+      name="monto"
+      [(ngModel)]="form.monto"
+      [required]="section!=='carteras'"
+      [min]="section==='carteras'?0:0.01"
+      max="999999999.99"
+      step="0.01"
+      placeholder="0.00"
+      #amount="ngModel"
+      aria-describedby="amount-help"
+      [attr.aria-invalid]="amount.invalid && amount.touched ? 'true' : null"
+    >
+
+    <small
+      id="amount-help"
+      [class.field-error]="amount.invalid && amount.touched"
+      aria-live="polite"
+    >
+      @if(amount.invalid && amount.touched){
+        @if(amount.errors?.['required']){
+          Este campo es obligatorio.
+        } @else if(amount.errors?.['max']){
+          El importe máximo permitido es 999.999.999,99.
+        } @else if(amount.errors?.['min']){
+          {{section==='carteras'
+            ? 'El saldo inicial no puede ser negativo.'
+            : 'El importe debe ser mayor que cero.'}}
+        } @else {
+          Introduce un importe válido con hasta dos decimales.
         }
-        @if(section!=='grupos'){
-          <label class="field" [class.full]="section==='carteras'">{{section==='carteras'?'Saldo inicial':section==='presupuestos'?'Límite mensual':section==='metas'?'Objetivo de ahorro':'Importe'}} · {{formCurrency}}<input type="number" inputmode="decimal" name="monto" [(ngModel)]="form.monto" [required]="section!=='carteras'" [min]="section==='carteras'?0:0.01" max="999999999.99" step="0.01" placeholder="0.00"><small>Solo números, con punto y hasta dos decimales.</small></label>
-        }
+      } @else {
+        Solo números, con punto y hasta dos decimales.
+      }
+    </small>
+  </label>
+}
+        
         @if((section==='presupuestos'&&!editingId)||section==='recurrentes'){
           <label class="field">Categoría<select [id]="section==='presupuestos'?'entry-first':null" name="categoria" [(ngModel)]="form.categoria_id" required><option value="" disabled>Selecciona una categoría</option>@for(c of categories;track c.id){<option [value]="c.id">{{c.nombre}}</option>}</select></label>
         }
@@ -218,7 +258,26 @@
     }
     @case('carteras'){
       <header class="block-head wallets-head"><div><h2>Mis carteras</h2>@if(wallets.length){<p class="muted">{{wallets.length}} {{wallets.length===1?'cartera':'carteras'}}, {{walletsTotal}} en total</p>}</div></header>
-      <div class="wallet-grid">@for(w of wallets;track w.id){
+      
+@if(wallets.length > 1){
+  <div class="wallet-sort">
+    <label for="wallet-sort-select">Ordenar carteras por:</label>
+
+    <select
+      id="wallet-sort-select"
+      name="walletSort"
+      [(ngModel)]="walletSort"
+    >
+      <option value="default">Orden original</option>
+      <option value="name">Nombre A–Z</option>
+      <option value="currency">Moneda A–Z</option>
+      <option value="highest">Mayor saldo</option>
+      <option value="lowest">Menor saldo</option>
+    </select>
+  </div>
+}
+
+      <div class="wallet-grid">@for(w of sortedWallets;track w.id){
         <article [class]="'wallet-card '+walletTone(w.moneda)">
           <header class="wallet-head"><h3 class="clamp" [title]="w.nombre">{{w.nombre}}</h3>
             <div class="wallet-tools">

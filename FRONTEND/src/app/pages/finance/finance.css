@@ -334,3 +334,92 @@ html.af-high-contrast .wallet-card :is(h3,.wallet-amount,.wallet-origin,.wallet-
   .heading-actions.is-wallets>app-quick-load,.heading-actions.is-wallets>.secondary{order:0;flex:1 1 35%}
   .heading-actions.is-wallets>.icon-action{order:1}
 }
+
+/* Tarea 14 - Jara: mejoras responsive en pantallas pequeñas */
+@media (max-width: 420px) {
+
+  /* Evita que los saldos grandes se corten en el panel */
+  .hero-amount {
+    font-size: clamp(2rem, 10vw, 3rem);
+    line-height: 1.12;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+  }
+
+  /* Optimiza el espacio de las tarjetas de carteras */
+  .wallet-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .wallet-card {
+    min-height: 150px;
+    padding: 18px;
+    gap: 22px;
+  }
+
+  /* Mejora el área táctil de los botones */
+  .wallet-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* Permite que los datos del presupuesto se acomoden */
+  .budget-top {
+    align-items: flex-start;
+  }
+
+  .budget-name {
+    flex: 1 1 100%;
+  }
+
+  .budget-figures {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .budget-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .budget-actions button {
+    flex: 1 1 140px;
+  }
+
+}
+
+/* Tarea 14 - Jara: selector para ordenar carteras */
+.wallet-sort {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.wallet-sort label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--af-muted);
+}
+
+.wallet-sort select {
+  width: min(240px, 100%);
+  min-height: 44px;
+  cursor: pointer;
+}
+
+@media (max-width: 420px) {
+  .wallet-sort {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .wallet-sort select {
+    width: 100%;
+  }
+}
