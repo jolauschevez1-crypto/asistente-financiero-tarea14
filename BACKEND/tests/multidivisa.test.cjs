@@ -296,3 +296,10 @@ test('presupuestos, deudas y metas respetan la moneda de cada registro',async()=
  assert.equal(rec.moneda,'EUR');
  const listed=(await request('/finanzas/recurrentes',{token})).data.data.find(r=>r.id===rec.id);assert.equal(listed.moneda_cuenta,'EUR');
 });
+
+test('redondeo half-up en conversión multidivisa conserva precisión exacta al centavo',()=>{
+ const tasa=fx.rational('0.855555555555');
+ assert.equal(fx.convertCents(1005,tasa),860);
+ assert.equal(fx.convertCents(3,fx.rational('0.5')),2);
+ assert.equal(fx.decimal({n:2n,d:3n}),'0.666666666667');
+});
