@@ -303,3 +303,10 @@ test('redondeo half-up en conversión multidivisa conserva precisión exacta al 
  assert.equal(fx.convertCents(3,fx.rational('0.5')),2);
  assert.equal(fx.decimal({n:2n,d:3n}),'0.666666666667');
 });
+
+test('cotización con tasa nula o moneda ausente devuelve nulo sin lanzar excepción',()=>{
+ const snap={rates:new Map([['USD',{n:1n,d:1n}],['EUR',fx.rational('0.9')]]),fuente:fx.FUENTE,fecha_cotizacion:'2026-10-23'};
+ assert.equal(fx.rate(snap,'USD','PEN'),null);
+ assert.equal(fx.quote(snap,'PEN','USD'),null);
+ assert.equal(fx.status({rates:new Map(),fuente:fx.FUENTE,fecha_cotizacion:null,obtenida_en:null},'2026-10-23').estado,'sin_tasa');
+});
