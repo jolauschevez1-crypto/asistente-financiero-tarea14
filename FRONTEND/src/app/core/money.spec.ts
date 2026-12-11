@@ -30,4 +30,40 @@ describe('dinero en centavos enteros', () => {
     expect(compare('0.30', 0.1 + 0.2)).toBe(0);
     expect(compare('1.01', '1.1')).toBe(-1);
   });
+  it('rechaza entradas vacías, malformadas o con más de dos decimales y normaliza espacios', () => {
+    for (const invalid of ['', '   ', null, undefined, '12.345', '--5', '.50', '10.', 'abc']) {
+      expect(toCents(invalid)).toBeNull();
+    }
+    expect(toCents('  45.5  ')).toBe(4550n);
+    expect(toCents('-0.99')).toBe(-99n);
+    expect(toCents(0)).toBe(0n);
+    expect(toCents('999999999.99')).toBe(99999999999n);
+    expect(fromCents(0n)).toBe('0.00');
+    expect(fromCents(1n)).toBe('0.01');
+    expect(fromCents(-105n)).toBe('-1.05');
+  });
+  it('aplica redondeo half-up simétrico en negativos y rechaza tasas fuera de precisión', () => {
+    expect(convert('-0.01', '0.5')).toBe('-0.01');
+    expect(convert('-0.01', '0.49')).toBe('0.00');
+    expect(convert('10.00', '')).toBeNull();
+    expect(convert('10.00', undefined)).toBeNull();
+    expect(convert('10.00', '1.1234567890123')).toBeNull();
+    expect(convert('10.00', '1000000000')).toBeNull();
+    expect(convert('invalido', '0.9')).toBeNull();
+  });
+  it('maneja valores nulos o inválidos de forma segura en suma, proporción, escala y comparación', () => {
+    expect(sum([])).toBe('0.00');
+    expect(sum(['10.50', null, undefined, 'invalido', '-3.25'])).toBe('7.25');
+    expect(ratio('50', '-100')).toBe(0);
+    expect(ratio('1', '3')).toBe(33.33);
+    expect(ratio(null, '100')).toBe(0);
+    expect(scale('10.00', 1, 0)).toBeNull();
+    expect(scale('10.00', 1, -3)).toBeNull();
+    expect(scale('10.00', 1.5, 2)).toBeNull();
+    expect(scale('-10.00', 1, 3)).toBe('-3.33');
+    expect(scale('10.00', 2, 3)).toBe('6.67');
+    expect(compare('10.00', '9.99')).toBe(1);
+    expect(compare('-5.00', '-4.99')).toBe(-1);
+    expect(compare(null, '0.00')).toBe(0);
+  });
 });
