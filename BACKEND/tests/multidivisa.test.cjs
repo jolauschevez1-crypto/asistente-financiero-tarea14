@@ -263,3 +263,10 @@ test('presupuestos, deudas y metas respetan la moneda de cada registro',async()=
  assert.equal(rec.moneda,'EUR');
  const listed=(await request('/finanzas/recurrentes',{token})).data.data.find(r=>r.id===rec.id);assert.equal(listed.moneda_cuenta,'EUR');
 });
+
+test('cotización con tasa nula o moneda ausente devuelve nulo sin lanzar excepción',()=>{
+ const snap={rates:new Map([['USD',{n:1n,d:1n}],['EUR',fx.rational('0.9')]]),fuente:fx.FUENTE,fecha_cotizacion:'2026-10-23'};
+ assert.equal(fx.rate(snap,'USD','PEN'),null);
+ assert.equal(fx.quote(snap,'PEN','USD'),null);
+ assert.equal(fx.status({rates:new Map(),fuente:fx.FUENTE,fecha_cotizacion:null,obtenida_en:null},'2026-10-23').estado,'sin_tasa');
+});
