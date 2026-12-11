@@ -59,6 +59,39 @@ test('aritmética exacta: tasas racionales, cruce EUR→MXN y redondeo half-up e
  assert.throws(()=>fx.rational('1e5'));
 });
 
+test('casos borde de tasas y vigencia: tasas cero, exceso de decimales, desbordamiento y umbral de 4 días',async()=>{
+ for(const bad of ['0','0.0000','-1.2','1.1234567890123','1000000000','']){
+  assert.throws(()=>fx.rational(bad),{code:'TASA_INVALIDA',status:502},bad);
+ }
+ assert.equal(fx.convertCents(0,'18.7823'),0);
+ assert.throws(()=>fx.convertCents(-1,'0.9'),/negativo/);
+ assert.throws(()=>fx.convertCents(Number.MAX_SAFE_INTEGER,'2'),{status:400});
+ const emptySnap={rates:new Map(),fuente:fx.FUENTE,fecha_cotizacion:'2026-10-20',obtenida_en:null};
+ assert.equal(fx.quote(emptySnap,'EUR','EUR').tasa,'1');
+ const vigente=fx.status(emptySnap,'2026-10-24');
+ assert.equal(vigente.estado,'vigente');
+ assert.equal(vigente.antiguedad_dias,4);
+ const vencida=fx.status(emptySnap,'2026-10-25');
+ assert.equal(vencida.estado,'desactualizada');
+ assert.equal(vencida.antiguedad_dias,5);
+ await assert.rejects(fx.backfill('2026-10-10','2026-10-05'),{status:400});
+ await assert.rejects(fx.backfill('fecha-invalida','2026-10-10'),{status:400});
+});
+
+test('casos borde de valoración y transferencias: grupos en cero, acumulación sin tasa e idempotencia conflictiva',async()=>{
+ assert.deepEqual(await mc.valuate([],'USD'),{cents:0,sin_tasa:[],fechas_tasa:[]});
+ const valZero=await mc.valuate([{moneda:'EUR',dia:'2026-10-23',cents:0},{moneda:'COP',dia:'2026-10-23',cents:250},{moneda:'COP',dia:'2026-10-23',cents:750}],'USD');
+ assert.equal(valZero.cents,0);
+ assert.deepEqual(valZero.sin_tasa,[{moneda:'COP',monto:'10.00'}]);
+ const u=await user('USD');
+ const w1=await finance.createWallet(u.id,{nombre:'Origen',saldo_inicial:50});
+ const w2=await finance.createWallet(u.id,{nombre:'Destino'});
+ await assert.rejects(mc.previewTransfer(u.id,{origen_id:w1.id,destino_id:w1.id,monto:'10'}),{status:400});
+ const ok=await mc.transfer(u.id,{origen_id:w1.id,destino_id:w2.id,monto:'10',idempotencia:'edge-idem-0001'},finance.movement);
+ assert.equal(ok.repetido,false);
+ await assert.rejects(mc.transfer(u.id,{origen_id:w1.id,destino_id:w2.id,monto:'15',idempotencia:'edge-idem-0001'},finance.movement),{status:409,code:'IDEMPOTENCIA_CONFLICTO'});
+});
+
 test('el proveedor guarda par, tasa, fuente, fecha de cotización y de obtención; una respuesta inválida no guarda nada',async()=>{
  process.env.FX_PROVIDER_URL=providerUrl;
  providerBody={json:{amount:1,base:'USD',date:'2026-10-23',rates:{EUR:0.89342,MXN:18.7823}}};
