@@ -1,9 +1,10 @@
-// scripts/migrate-auditoria.js
-// Migración aditiva e idempotente: crea la tabla auditoria (registro persistente y
-// consultable de acciones admin-sensibles/destructivas), distinta del log de stdout.
+
+'use strict';
+
+// Migración aditiva e idempotente de la tabla de auditoría.
 const db = require('../src/config/db');
 
-(async () => {
+async function main() {
     try {
         await db.query(`
             CREATE TABLE IF NOT EXISTS auditoria (
@@ -17,13 +18,22 @@ const db = require('../src/config/db');
                 creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
         `);
-        await db.query('CREATE INDEX IF NOT EXISTS idx_auditoria_usuario_id ON auditoria(usuario_id);');
-        await db.query('CREATE INDEX IF NOT EXISTS idx_auditoria_creado_en ON auditoria(creado_en DESC);');
+
+        await db.query(
+            'CREATE INDEX IF NOT EXISTS idx_auditoria_usuario_id ON auditoria(usuario_id);'
+        );
+
+        await db.query(
+            'CREATE INDEX IF NOT EXISTS idx_auditoria_creado_en ON auditoria(creado_en DESC);'
+        );
+
         console.log('OK: tabla auditoria lista.');
-    } catch (error) {
-        console.error('Fallo la migracion:', error);
-        process.exitCode = 1;
     } finally {
         await db.pool.end();
     }
-})();
+}
+
+main().catch(error => {
+    console.error('Fallo la migracion o el cierre de conexion:', error);
+    process.exitCode = 1;
+});
