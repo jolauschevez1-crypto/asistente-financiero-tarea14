@@ -322,16 +322,15 @@ class UsuariosController {
                 movimientosModel.obtenerGastosCategoriaMes(idUsuario),
             ]);
 
-            const valorO = resultado => resultado;
 
             res.status(200).json({
                 success: true,
                 data: {
                     moneda: existe.rows[0].moneda,
-                    balanceTotal: valorO(balanceTotal, 0),
+                    balanceTotal,
                     balancesPorMoneda,
-                    resumenMes: valorO(resumenMes, []),
-                    gastosCategoriaMes: valorO(gastosCategoriaMes, []),
+                    resumenMes,
+                    gastosCategoriaMes,
                 },
             });
         } catch (error) {
