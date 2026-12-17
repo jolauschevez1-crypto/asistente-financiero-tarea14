@@ -20,7 +20,16 @@ async function valuate(groups,target,client=db){
   if(!q){sinTasa.set(g.moneda,(sinTasa.get(g.moneda)||0)+g.cents);continue;}
   total+=fx.convertCents(g.cents,q.racional);fechas.add(q.fecha_cotizacion);
  }
- return {cents:total,sin_tasa:[...sinTasa].map(([moneda,c])=>({moneda,monto:v.money(c)})),fechas_tasa:[...fechas].sort()};
+ 
+return {
+  cents: total,
+  sin_tasa: [...sinTasa].map(([moneda, c]) => ({
+    moneda,
+    monto: v.money(c)
+  })),
+  fechas_tasa: [...fechas].sort((a, b) => a.localeCompare(b, 'es'))
+};
+
 }
 
 // Cotización actual entre dos monedas con su antigüedad, o error explícito si no hay tasa.
